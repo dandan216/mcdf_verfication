@@ -1,3 +1,23 @@
 # Automatically identify and compile all the source files in the project directory.
 # DO NOT explicitly list files/directories in 'dvt_auto_init' sections. Use 'dvt_init' sections instead.
-+dvt_init_auto
+
++dvt_init 
+	
+	# parameter file
+	param_def.v
+	
+	# DUT
+	arbiter.v
+	formater.v
+	reg.v
+	slave_fifo.v
+	mcdf.v
+	
+	# test bench
+	chnl_pkg.sv
+	fmt_pkg.sv
+	reg_pkg.sv
+	rpt_pkg.sv
+	
+	mcdf_pkg.sv
+	tb.sv
