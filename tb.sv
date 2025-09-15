@@ -3,26 +3,58 @@
 `include "param_def.v"
 
 
-interface chnl_intf;
+interface chnl_intf(input clk);
 	
 	logic[31:0] chnl_data;
 	logic chnl_valid;
 	logic chnl_ready;
 	
+	clocking drv_clk @ (posedge clk);
+		
+    	default input #1ns output #1ns;
+		output chnl_data, chnl_valid;
+		input chnl_ready;
+		
+	endclocking
+	
+	clocking mon_clk @ (posedge clk);
+		
+		default input #1ns output #1ns;
+		input chnl_data, chnl_ready, chnl_valid;
+		
+	endclocking
+	
 endinterface
 
 
-interface reg_intf;
+interface reg_intf(input clk);
 	
 	logic cmd;
 	logic[`ADDR_WIDTH:0] cmd_addr;
-	logic[`CMD_DATA_WIDTH:0] cmd_data_in;
-	logic[`CMD_DATA_WIDTH:0] cmd_data_out;
+	logic[`CMD_DATA_WIDTH:0] cmd_data_s2m;
+	logic[`CMD_DATA_WIDTH:0] cmd_data_m2s;
+	
+	clocking drv_clk @ (posedge clk);
+		
+		default input #1ns output #1ns;
+		input cmd_data_m2s;
+		output cmd, cmd_addr, cmd_data_s2m;
+		
+	endclocking
+	
+	clocking mon_clk @ (posedge clk);
+		
+		default input #1ns output #1ns;
+		input cmd_data_m2s, cmd, cmd_addr, cmd_data_s2m;
+
+	endclocking
+	
+	
 	
 endinterface
 
 
-interface fmt_intf;
+interface fmt_intf(input clk);
 	
 	logic fmt_end;
 	logic[31:0] fmt_data;
@@ -31,7 +63,23 @@ interface fmt_intf;
 	logic fmt_req;
 	logic[5:0] fmt_length;
 	logic[1:0]  fmt_chid;
+	
+	clocking mon_clk @ (posedge clk);
+		
+		default input #1ns output #1ns;
+		input fmt_end, fmt_data, fmt_start, fmt_grant, fmt_req, fmt_length, fmt_chid;
 
+	endclocking
+	
+	clocking drv_clk @ (posedge clk);
+		
+		default input #1ns output #1ns;
+		input fmt_end, fmt_data, fmt_start, fmt_req, fmt_length, fmt_chid;
+		output fmt_grant;
+
+	endclocking
+	
+	
 endinterface 
 
 
@@ -67,8 +115,8 @@ module tb;
 		.ch2_vld_i   (chnl_intf2.chnl_valid),
 		.clk_i       (clk),
 		.cmd_addr_i  (reg_intf.cmd_addr),
-		.cmd_data_i  (reg_intf.cmd_data_in),
-		.cmd_data_o  (reg_intf.cmd_data_out),
+		.cmd_data_i  (reg_intf.cmd_data_s2m),
+		.cmd_data_o  (reg_intf.cmd_data_m2s),
 		.cmd_i       (reg_intf.cmd),
 		.fmt_chid_o  (fmt_intf.fmt_chid),
 		.fmt_data_o  (fmt_intf.fmt_data),
